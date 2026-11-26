@@ -13,6 +13,7 @@ import uuid
 
 import psycopg
 from psycopg.rows import dict_row
+from langgraph.checkpoint.memory import MemorySaver
 
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -52,7 +53,7 @@ if not GROQ_API_KEY:
 # =========================
 
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",
     api_key=GROQ_API_KEY
 )
 
@@ -205,18 +206,25 @@ graph.add_edge("final_agent", END)
 
 
 # =========================
-# PostgreSQL Checkpointer
+# Checkpointer (PostgreSQL if available, else in-memory)
 # =========================
-DATABASE_URL = get_database_url()
+DATABASE_URL = None
+try:
+    DATABASE_URL = get_database_url()
+except ValueError:
+    DATABASE_URL = None
 
-_conn = psycopg.connect(
-    DATABASE_URL,
-    autocommit=True,
-    row_factory=dict_row
-)
-
-checkpointer = PostgresSaver(_conn)
-checkpointer.setup()
+if DATABASE_URL:
+    _conn = psycopg.connect(
+        DATABASE_URL,
+        autocommit=True,
+        row_factory=dict_row
+    )
+    checkpointer = PostgresSaver(_conn)
+    checkpointer.setup()
+else:
+    print("DATABASE_URL not set; using in-memory checkpointer (state not persisted).")
+    checkpointer = MemorySaver()
 
 travel_graph = graph.compile(checkpointer=checkpointer)
 

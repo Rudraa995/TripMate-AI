@@ -1,33 +1,25 @@
-from pathlib import Path
 import traceback
 import uvicorn
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend import run_travel_agent
 
-BASE_DIR = Path(__file__).resolve().parent
-
 app = FastAPI(
     title="TripMate AI",
-    description="LangGraph Multi-Agent Travel Planner with FastAPI Frontend",
+    description="LangGraph Multi-Agent Travel Planner API",
     version="1.0.0"
 )
 
-
-app.mount(
-    "/static",
-    StaticFiles(directory=str(BASE_DIR / "static")),
-    name="static"
-)
-
-
-templates = Jinja2Templates(
-    directory=str(BASE_DIR / "templates")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -38,12 +30,15 @@ class TravelRequest(BaseModel):
 
 
 
-@app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={}
+@app.get("/")
+async def home():
+    return JSONResponse(
+        content={
+            "service": "TripMate AI API",
+            "docs": "/docs",
+            "health": "/health",
+            "ui": "Run the Next.js frontend in ./frontend"
+        }
     )
 
 

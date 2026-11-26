@@ -4,10 +4,25 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
+
+client = TavilyClient(api_key=TAVILY_API_KEY) if TAVILY_API_KEY else None
 
 def tavily_search(query):
-    response = client.search(query=query, max_results=5)
+    if not client:
+        return (
+            "Hotel search unavailable: TAVILY_API_KEY is missing.\n"
+            "Please add it to your .env file:\n"
+            "TAVILY_API_KEY=your_tavily_api_key_here"
+        )
+    try:
+        response = client.search(query=query, max_results=5)
+    except Exception as e:
+        return (
+            "Hotel search unavailable: Tavily API request failed.\n"
+            f"Reason: {e}\n"
+            "Please set a valid TAVILY_API_KEY in your .env file."
+        )
     results = []
 
     for i, r in enumerate(response["results"]):
