@@ -4,37 +4,48 @@ import { useRouter } from "next/navigation";
 import Card from "@/components/common/Card";
 import { Button } from "@/components/common/Button";
 import { useStore } from "@/lib/store";
+import { useTheme } from "@/lib/theme";
+import { Sun, Moon } from "lucide-react";
 import { Lock, Mail } from "lucide-react";
-import { findUser } from "@/lib/auth";
+import { signInUser } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
   const { updateUser } = useStore();
+  const { theme, toggle, mounted: themeMounted } = useTheme();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-    setTimeout(() => {
-      const user = findUser(username, password);
-      if (user) {
-        localStorage.setItem("tm_auth", "true");
-        localStorage.setItem("tm_user_name", user.username);
-        updateUser({ name: user.username, email: user.email, gender: user.gender });
-        router.push("/");
-      } else {
-        setError("Invalid username or password.");
-      }
-      setLoading(false);
-    }, 600);
+    const res = await signInUser(username, password);
+    if (res.ok && res.user) {
+      localStorage.setItem("tm_auth", "true");
+      updateUser({
+        name: res.user.name || username,
+        email: res.user.email || "",
+        gender: res.user.gender,
+      });
+      router.push("/dashboard");
+    } else {
+      setError(res.message);
+    }
+    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F5F7FC] p-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-[#F5F7FC] p-4">
+      <button
+        onClick={toggle}
+        aria-label="Toggle theme"
+        className="absolute top-4 right-4 p-2 rounded-lg hover:bg-white/20 text-[#142B50]"
+      >
+        {themeMounted && theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
       <Card className="w-full max-w-md">
         <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-xl bg-[#FFB938] flex items-center justify-center text-[#142B50] font-bold text-xl mx-auto mb-3">T</div>

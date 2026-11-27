@@ -2,12 +2,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+
 import {
   LayoutDashboard, MessageSquare, Map, Compass, Wallet, Briefcase, User, ChevronLeft, ChevronRight, HelpCircle, LogOut,
 } from "lucide-react";
 
 const navItems = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "AI Chatbot", href: "/chatbot", icon: MessageSquare },
   { label: "AI Trip Planner", href: "/planner", icon: Map },
   { label: "Explore Destinations", href: "/destinations", icon: Compass },
@@ -26,12 +27,13 @@ interface SidebarProps {
 export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const logout = () => {
-    localStorage.removeItem("tm_auth");
+  const logout = async () => {
+    const { signOutUser } = await import("@/lib/auth");
+    await signOutUser();
     router.push("/login");
   };
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
   const content = (
     <div className="flex flex-col h-full bg-[#142B50] text-white">

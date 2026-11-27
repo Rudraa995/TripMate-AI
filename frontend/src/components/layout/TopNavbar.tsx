@@ -2,8 +2,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Bell, ChevronDown, Menu } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, Sun, Moon } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/common/Button";
 
 interface TopNavbarProps {
@@ -12,10 +13,11 @@ interface TopNavbarProps {
 
 export default function TopNavbar({ onMenuClick }: TopNavbarProps) {
   const { user, notifications, markNotificationRead } = useStore();
+  const { theme, toggle, mounted: themeMounted } = useTheme();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const logout = () => { localStorage.removeItem("tm_auth"); router.push("/login"); };
+  const logout = async () => { const { signOutUser } = await import("@/lib/auth"); await signOutUser(); router.push("/login"); };
   const [showNotif, setShowNotif] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
@@ -32,6 +34,13 @@ export default function TopNavbar({ onMenuClick }: TopNavbarProps) {
         <p className="text-xs text-gray-500">Ready to plan your next adventure?</p>
       </div>
       <div className="ml-auto flex items-center gap-3">
+        <button
+          onClick={toggle}
+          aria-label="Toggle theme"
+          className="p-2 rounded-lg hover:bg-[#F5F7FC] text-[#142B50]"
+        >
+          {themeMounted && theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
         <div className="relative">
           <button onClick={() => setShowNotif(!showNotif)} className="relative p-2 rounded-lg hover:bg-[#F5F7FC]">
             <Bell size={20} className="text-[#142B50]" />

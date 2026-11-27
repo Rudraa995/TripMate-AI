@@ -26,7 +26,7 @@ export default function HelpPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/" className="text-sm text-[#2563EB]">← Back to Dashboard</Link>
+      <Link href="/dashboard" className="text-sm text-[#2563EB]">← Back to Dashboard</Link>
       <h1 className="text-2xl font-bold text-[#142B50]">Help & Support</h1>
       <p className="text-gray-600">Need help? We are here to assist you with your travel planning.</p>
 
