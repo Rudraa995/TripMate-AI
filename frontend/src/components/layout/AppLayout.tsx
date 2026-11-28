@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useStore } from "@/lib/store";
+import { authClient } from "@/lib/auth-client";
 import Sidebar from "./Sidebar";
 import TopNavbar from "./TopNavbar";
 
@@ -17,16 +18,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     let mounted = true;
     (async () => {
       try {
-        let res = await fetch("/api/auth/me");
-        if (res.status === 401) {
-          const r = await fetch("/api/auth/refresh", { method: "POST" });
-          if (r.ok) res = await fetch("/api/auth/me");
-        }
+        const session = await authClient.getSession();
         if (!mounted) return;
-        if (res.ok) {
-          const data = await res.json();
+        if (session?.data?.user) {
+          const u: any = session.data.user;
           setAuthed(true);
-          if (data.user) updateUser({ name: data.user.name, email: data.user.email, gender: data.user.gender });
+          updateUser({ name: u.name, email: u.email, gender: u.gender });
         } else {
           setAuthed(false);
           router.replace("/login");

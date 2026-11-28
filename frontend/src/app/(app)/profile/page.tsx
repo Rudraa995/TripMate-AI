@@ -82,7 +82,7 @@ export default function ProfilePage() {
               </motion.div>
             ))}
           </div>
-          <Button variant="danger" className="mt-4" onClick={async () => { const { signOutUser } = await import("@/lib/auth"); await signOutUser(); window.location.href = "/login"; }}>Logout</Button>
+          <Button variant="danger" className="mt-4" onClick={async () => { const { authClient } = await import("@/lib/auth-client"); await authClient.signOut(); window.location.href = "/login"; }}>Logout</Button>
         </Card>
 
         {editing && (

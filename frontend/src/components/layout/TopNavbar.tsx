@@ -17,7 +17,7 @@ export default function TopNavbar({ onMenuClick }: TopNavbarProps) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const logout = async () => { const { signOutUser } = await import("@/lib/auth"); await signOutUser(); router.push("/login"); };
+  const logout = async () => { const { authClient } = await import("@/lib/auth-client"); await authClient.signOut(); router.push("/login"); };
   const [showNotif, setShowNotif] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 

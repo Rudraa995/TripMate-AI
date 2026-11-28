@@ -28,8 +28,8 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
   const pathname = usePathname();
   const router = useRouter();
   const logout = async () => {
-    const { signOutUser } = await import("@/lib/auth");
-    await signOutUser();
+    const { authClient } = await import("@/lib/auth-client");
+    await authClient.signOut();
     router.push("/login");
   };
 

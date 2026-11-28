@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import { Sun, Moon } from "lucide-react";
 import { Lock, Mail } from "lucide-react";
-import { signInUser } from "@/lib/auth";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,17 +22,26 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const res = await signInUser(username, password);
-    if (res.ok && res.user) {
-      localStorage.setItem("tm_auth", "true");
-      updateUser({
-        name: res.user.name || username,
-        email: res.user.email || "",
-        gender: res.user.gender,
-      });
-      router.push("/dashboard");
-    } else {
-      setError(res.message);
+    if (!username.trim() || !password) {
+      setError("Username/email and password are required.");
+      setLoading(false);
+      return;
+    }
+    try {
+      const isEmail = username.includes("@");
+      const { data, error } = isEmail
+        ? await authClient.signIn.email({ email: username.trim(), password })
+        : await authClient.signIn.username({ username: username.trim(), password });
+      if (error) {
+        setError(error.message || "Invalid credentials.");
+      } else {
+        localStorage.setItem("tm_auth", "true");
+        const u: any = data?.user;
+        if (u) updateUser({ name: u.name || username, email: u.email || "", gender: u.gender });
+        router.push("/dashboard");
+      }
+    } catch (e: any) {
+      setError(e?.message || "Sign in failed.");
     }
     setLoading(false);
   };

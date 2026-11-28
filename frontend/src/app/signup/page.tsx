@@ -1,14 +1,12 @@
 "use client";
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Card from "@/components/common/Card";
 import { Button } from "@/components/common/Button";
 import { UserPlus, Mail, Lock, User, Mars, Venus, Sun, Moon } from "lucide-react";
-import { signUpUser } from "@/lib/auth";
+import { authClient } from "@/lib/auth-client";
 import { useTheme } from "@/lib/theme";
 
 export default function SignupPage() {
-  const router = useRouter();
   const { theme, toggle, mounted: themeMounted } = useTheme();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -40,12 +38,22 @@ export default function SignupPage() {
       return;
     }
     setLoading(true);
-    const res = await signUpUser(username, email, password, gender);
-    if (res.ok) {
-      setSuccess(res.message);
-      setTimeout(() => router.push("/login"), 800);
-    } else {
-      setError(res.message);
+    try {
+      const { error } = await authClient.signUp.email({
+        name: username,
+        email: email.trim(),
+        password,
+        username,
+        gender,
+      } as any);
+      if (error) {
+        setError(error.message || "Signup failed.");
+      } else {
+        setSuccess("Signup successful. Please signin.");
+        setTimeout(() => { window.location.href = "/login"; }, 800);
+      }
+    } catch (e: any) {
+      setError(e?.message || "Signup failed.");
     }
     setLoading(false);
   };

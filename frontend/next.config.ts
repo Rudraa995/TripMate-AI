@@ -8,14 +8,9 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      {
-        source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*`,
-      },
-      {
-        source: "/health",
-        destination: `${backendUrl}/health`,
-      },
+      { source: "/api/travel", destination: `${backendUrl}/api/travel` },
+      { source: "/api/travel/:path*", destination: `${backendUrl}/api/travel/:path*` },
+      { source: "/health", destination: `${backendUrl}/health` },
     ];
   },
 };
