@@ -6,6 +6,7 @@ import Card from "@/components/common/Card";
 import { Button } from "@/components/common/Button";
 import { Send, Plus, Trash2, Loader2, Save } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { authClient } from "@/lib/auth-client";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Aurora from "@/components/reactbits/Backgrounds/Aurora/Aurora";
@@ -44,9 +45,18 @@ export default function ChatbotPage() {
     setInput("");
     setLoading(true);
     try {
+      // Get JWT token from Better Auth for API authorization
+      let authToken = "";
+      try {
+        const { data } = await authClient.token();
+        authToken = data?.token || "";
+      } catch {}
       const response = await fetch("/api/travel", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({ message, thread_id: threadId }),
       });
       const txt = await response.text();

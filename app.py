@@ -1,12 +1,13 @@
 import traceback
 import uvicorn
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend import run_travel_agent
+from jwt_auth import verify_jwt_token
 
 app = FastAPI(
     title="TripMate AI",
@@ -43,7 +44,7 @@ async def home():
 
 
 @app.post("/api/travel")
-async def travel_planner(request_data: TravelRequest):
+async def travel_planner(request_data: TravelRequest, token_payload: dict = Depends(verify_jwt_token)):
     try:
         user_message = request_data.message.strip()
 
